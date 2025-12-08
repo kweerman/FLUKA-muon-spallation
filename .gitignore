@@ -1,4 +1,11 @@
 *.o
 *.map
 XeLSgeometry
-input_files/test/
+input-files/test*
+*.txt
+/data-analyses/*
+!/data-analyses/geometry/*
+!/data-analyses/cylinder/*
+!/data-analyses/residnuc_reader.py
+!/data-analyses/mdstck_reader.py
+include/

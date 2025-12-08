@@ -1,0 +1,106 @@
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+TITLE
+Muons at LNGS traversing through the XLZD geometry
+* 
+* Prescision simulation choosen
+DEFAULTS                                                              PRECISIO
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+BEAM         -1.0e+5                                                  MUON+
+BEAMPOS          0.0       0.0      -50.       0.0       0.0
+*
+* source used of source_muons to create distribution of muons at KamLAND
+OPEN            99.                                                   OLD
+/project/xenon/kweerman/include/MuonFlux-BOULBY-Generate.dat
+SOURCE          99.
+* Geometry in free format used: parallelepiped filled with iron (Fe)
+*
+GEOBEGIN                  0.01                                        COMBNAME
+    0    0             XLZD 60t geometry target
+* 
+* First we define the bodies in the geometry: blackbody and void sphere
+RPP BLK      -50000.0 50000.0 -50000.0 50000.0 -80000.0 80000.0
+RPP VOID     -30000.0 30000.0 -30000.0 30000.0 -30000.0 30000.0
+* 3mx3m LXe TPC cylinder with height in z-direction at (0, 0, 0)
+* 12mx12m water tank, 5m rock shell
+* the origin of the coordinate system is at the center of the TPC
+RCC TPC      0.0 0.0 -150.0      0.0 0.0 300.0      150.0
+RCC WTANK    0.0 0.0 -600.0      0.0 0.0 1200.0     600.0
+* we are looking at the BOULBY geometry
+RPP HALLBOX  -750.0 750.0   -900.0 900.0 -600.0 1400.0
+* 5 m rock shell surrounding the entire hall
+RPP HALLBOX_ROCK  -5750.0 5750.0  -5900.0 5900.0  -5600.0 6400.0
+*
+*
+END
+* -----
+* Definition of the regions we need
+* 
+BLKBODY      5 +BLK -VOID
+VOID         5 +VOID -HALLBOX_ROCK
+MOUNTAIN     5 +HALLBOX_ROCK -HALLBOX
+HALL         5 +HALLBOX -WTANK
+TANK         5 +WTANK - TPC
+IDLXE        5 +TPC 
+*
+END
+GEOEND
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Material and compound definitions of LXe, WaterTank and Rock at BOUBLY
+* ----------------
+MATERIAL        54.0                2.99      15.0                    XENON
+LOW-MAT        XENON      54.0        -2      87.0                    XENON
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+MATERIAL        19.0               0.862      16.0                    POTASSIU
+MATERIAL        16.0                2.07      17.0                    SULFUR
+MATERIAL                            2.77      18.0                    ROCK
+COMPOUND       -47.8    OXYGEN    -21.27    SULFUR     -0.67  HYDROGENROCK
+COMPOUND       -0.67  HYDROGEN    -13.29   CALCIUM                    ROCK
+COMPOUND      -12.97  POTASSIU     -4.03  MAGNESIU                    ROCK
+*
+* CHECK WHICH REGION IS THE XENON INNER DETECTOR TO ONLY SAVE THAT PART
+*
+* ----------------
+*
+* Assign materials
+*
+ASSIGNMA    BLCKHOLE   BLKBODY
+ASSIGNMA      VACUUM      VOID
+ASSIGNMA        ROCK  MOUNTAIN
+ASSIGNMA         AIR      HALL
+ASSIGNMA       WATER      TANK
+ASSIGNMA       XENON     IDLXE
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Extra physics models that have to be turned on
+PHOTONUC         1.0                          15.0      18.0     
+PHYSICS          1.0                                                  COALESCE
+PHYSICS          2.0                                                  EM-DISSO
+PHYSICS          3.0                                                  EVAPORAT
+IONTRANS        -2.0
+RADDECAY         0.0       0.0  
+* Newly added physics models
+PHYSICS      20000.0        5.   0.125         2.0   10000.0     -1.0 DPMTHRES
+PHYSICS          1.0                                                  ISOMERS
+PHYSICS          1.0    0.005      0.15        2.0       2.0      2.0 IONSPLIT
+PHYSICS         -1.0       0.0    -1.0         0.0      -1.0      0.0 INFLDCAY
+PHYSICS       1000.0    1000.0    1000.0    1000.0    1000.0    1000.0PEATHRESH
+LOW-PWXS         1.0                          15.0      17.0
+*
+* to activate residual nuclei scoring the following two lines are necessary
+USERWEIG          0.        0.        0.        0.        1.        0.   
+RESNUCLEI         3.        0.       60.       28.       -1.        0.XEDET
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* MGDRAW, EEDRAW and BXDRAW of mgdraw.f are called, output dumped in SRCEFILE
+* Also called to SODRAW for initial muon energy
+USERDUMP       200.0                 4.0     100.0                    SRCEFILE
+*
+RANDOMIZ         1.0    100.00
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+*START        100000.  
+START         30000. 
+*START            50.         
+*START       1000000.                      
+STOP
