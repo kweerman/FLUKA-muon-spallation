@@ -9,3 +9,6 @@ input-files/test*
 !/data-analyses/residnuc_reader.py
 !/data-analyses/mdstck_reader.py
 include/
+short-batch/
+user-routines/geometry/mgdraw_backup.f
+user-routines/geometry/XeLSgeometry*

@@ -1,4 +1,5 @@
-* Version 7 2022 Kelly Weerman: mgdraw routine where usdraw is used to 
+* Version 8 2022 Kelly Weerman: mgdraw routine where usdraw is used to 
+* --> corrected muon exit coordinates, using XSCO &
 * construct the isotope creation the information is dumped in a file
 * which can be read with python vers7_eventscreator.py
 * only the creation coordinates of isotopes are returned: not the complete paths
@@ -48,6 +49,9 @@
 * extra Included
       INCLUDE '(RESNUC)'
 *      INTEGER EVENTNUM
+      INTEGER JINIT
+      REAL*8 XM, YM, ZM, EM
+      REAL*8 TX, TY, TZ
       REAL*8 ZEROO, MUONE
       INCLUDE 'eventcommon.inc'
 
@@ -102,24 +106,37 @@
          END IF
          OPEN ( UNIT = 31, FILE = FILNAM, STATUS = 'NEW', FORM =
      &          'FORMATTED' )
-         WRITE (31,*) 'Version 8 2025 Kelly Weerman'
+         WRITE (31,*) 'Version 9 2025 Kelly Weerman'
       END IF
-* first time the event is started we save the muon energy
-* we save the muon entrance when it enters the geometry
+
+      ! First time the event is started we save the muon energy
+      ! We save the muon entrance when it enters the geometry
       IF ( MUONENTRY ) THEN
         WRITE(31,*) EVENTNUM, XTRACK(0), YTRACK(0), ZTRACK(0),
-     &                 MUONE, ZEROO,
-* this line returns the directional cosines, if it is necessary
+     &              MUONE, ZEROO,
+                    ! Return the directional cosines
      &              TXFLK(NPFLKA), TYFLK(NPFLKA), TZFLK(NPFLKA)
-* also write to residnuclei
         MUONENTRY = .FALSE.
       END IF
       IF ( EVENTI ) THEN
-*        WRITE (31,*) ETRACK, ZEROO
         MUONE = ETRACK
+        ! save the particle id of the source particle (10 or 11)
+        JINIT = JTRACK
         EVENTI = .FALSE.
         MUONENTRY = .TRUE.
       END IF
+      ! We save the muon energy and coordinates in case it is a stopping muon
+      ! This statement saves the end of the muon track every step
+      IF ( JTRACK .EQ. JINIT) THEN   
+         XM = XTRACK(1)
+         YM = YTRACK(1)
+         ZM = ZTRACK(1)
+         EM = ETRACK
+         TX = TXFLK(NPFLKA)
+         TY = TYFLK(NPFLKA)
+         TZ = TZFLK(NPFLKA)
+      END IF
+*
 *      WRITE (31,*)  JTRACK, ( SNGL (XTRACK (I)),
 *     &      SNGL (YTRACK (I)), SNGL (ZTRACK (I)), I = 0, NTRACK )
 *  +-------------------------------------------------------------------*
@@ -163,18 +180,34 @@
 *======================================================================*
 *                                                                      *
       ENTRY EEDRAW ( ICODE )
-* This is the end of the event, the next event will start afterwards
-* We already change the eventnumber for binary file reading
-* Note: input file USERDUMP to call this function use third option 4.0
-* safe the muon exit x,y,z
+      ! This is the end of the event, the next event will start afterwards
+      ! We already change the eventnumber for binary file reading
+      ! Note: input file USERDUMP to call this function use third option 4.0
+      ! safe the muon exit x,y,z
+      
       EVENTNUM = EVENTNUM + 1
-      WRITE(31,*) EVENTNUM, XFLK(NPFLKA), YFLK(NPFLKA),
-     &                ZFLK(NPFLKA), ETRACK, MUONE - ETRACK,
-* and directional cosine tx,ty,tz
-     &              TXFLK(NPFLKA), TYFLK(NPFLKA), TZFLK(NPFLKA)
-* safe the last muon energy to calculate total muon energy loss
-* we are at the next event so EVENTI is true
-*      WRITE (31,*) ETRACK, MUONE - ETRACK
+      
+      ! in case we just end with the muon
+      ! note, NPFLKA should be 0 since we are at the end
+      ! we save the first coordinate of the track 
+      ! because the second is out of the geometry 
+      IF (JTRACK .EQ. JINIT) THEN
+         XM = XTRACK(0)
+         YM = YTRACK(0)
+         ZM = ZTRACK(0)
+         EM = ETRACK
+         TX = TXFLK(0)
+         TY = TYFLK(0)
+         TZ = TZFLK(0)
+      ELSE
+*        R = SQRT( XM**2 + YM**2 + ZM**2 )
+*        WRITE(31,*) "Stopped earlier", R
+      END IF
+      ! now we have accounted for stopping muons
+      WRITE(31,*) EVENTNUM, XM, YM, ZM, EM, MUONE - EM,
+                  ! and directional cosine tx,ty,tz
+     &            TX, TY, TZ
+      ! we are at the next event so EVENTI is true
       EVENTI = .TRUE.
       MUONENTRY = .FALSE.
 *
@@ -214,7 +247,7 @@
 *                                                                      *
 *======================================================================*
 *                                                                      *
-* This function is not activated
+      ! This function is not activated
       ENTRY ENDRAW ( ICODE, MREG, RULL, XSCO, YSCO, ZSCO )
 *
       IF ( .NOT. LFCOPE ) THEN
@@ -238,13 +271,29 @@
 *                                                                      *
 *======================================================================*
 *
-* This function is called every time a muon is dumped
-* into the geometry, so we are at the end of the track
-* save x,y,z and directional cosine tx,ty,tz
-* Note: this function called after EEDRAW
+      ! This function is called every time a muon is dumped
+      ! into the geometry, so we are at the end of the track
+      ! save x,y,z and directional cosine tx,ty,tz
+      ! Note: this function called after EEDRAW
+      ! NPFLKA = 1 is primary start, NPFLKA = 0 is primary end position
+      ! However, ILOFLK(0) shows that sometimes it doesn't end with a muon
+      ! but just with the particle that is followed until the end 
+      ! -> not good for source particle end coordinates and energy
       ENTRY SODRAW
-*         WRITE(31,*) XFLK(0), YFLK(0), ZFLK(0),
-*     &                    TXFLK(0), TYFLK(0), TZFLK(0)
+*      IF ( .NOT. LFCOPE ) THEN
+*         LFCOPE = .TRUE.
+*         IF ( KOMPUT .EQ. 2 ) THEN
+*            FILNAM = '/'//CFDRAW(1:8)//' DUMP A'
+*         ELSE
+*            FILNAM = CFDRAW
+*         END IF
+*         OPEN ( UNIT = 31, FILE = FILNAM, STATUS = 'NEW', FORM =
+*     &          'FORMATTED' )
+*         WRITE (31,*) 'Version 9 2025 Kelly Weerman'
+*      END IF
+*        R1 = SQRT( XFLK(1)**2 + YFLK(1)**2 + ZFLK(1)**2 )
+*        WRITE(31,*) 'Source first step', TKEFLK(1) + AM(1), R1,
+*     &              XFLK(1), YFLK(1), ZFLK(1)
 *  |
       RETURN
 *
@@ -292,71 +341,47 @@
 * -----
       DO 2001 I = 1, NP
       IF (KPART(I) .EQ. -2) THEN
-         WRITE(31,*) EVENTNUM, ICODE, KPART(I), JTRACK,
-     &            XTRACK(0), YTRACK(0), ZTRACK(0),
-     &            IBARCH(KPART(I)), ICHRGE(KPART(I)), 
-* possible excited state index + 10000 if < 99 isomeric state index
-* and ATRACK is the age of the particle/isotope
-     &            ILVSEC(I), ATRACK
-*     &            NP, (KPART(J), J = 1, NP), 
-*     &            NPHEAV, (IBHEAV(KHEAVY(L)),  
-*     &                     ICHEAV(KHEAVY(L)), L = 1, NPHEAV)
-*
+        WRITE(31,*) EVENTNUM, ICODE, KPART(I), JTRACK,
+     &              XSCO, YSCO, ZSCO,
+     &              IBARCH(KPART(I)), ICHRGE(KPART(I)), 
+                    ! possible excited state index + 10000 
+                    ! if < 99 isomeric state index
+                    ! ATRACK is the age of the particle/isotope
+     &              ILVSEC(I), ATRACK
+
       ELSE IF (KPART(I) .LE. -10) THEN
-      CALL USRDCI(KPART(I), IONA, IONZ, IONM)
-      WRITE (31,*) EVENTNUM, ICODE, KPART(I), JTRACK,
-     &            XTRACK(0), YTRACK(0), ZTRACK(0),
-     &            IONA, IONZ,
-* m < 99 is the isomeric state index, m = 99 is an excited state
-     &            IONM, ATRACK
-*     &            NP, (KPART(J), J = 1, NP), 
-*     &            NPHEAV, (IBHEAV(KHEAVY(L)),  
-*     &                     ICHEAV(KHEAVY(L)), L = 1, NPHEAV)
+        CALL USRDCI(KPART(I), IONA, IONZ, IONM)
+         WRITE (31,*) EVENTNUM, ICODE, KPART(I), JTRACK,
+     &                XSCO, YSCO, ZSCO,
+     &                IONA, IONZ,
+                      ! m < 99 is the isomeric state index
+                      ! m = 99 is an excited state
+     &                IONM, ATRACK
       END IF
-*
  2001 CONTINUE
 * -----
-* now what is normally the negative particle codes 
-* JTRACK < 0 = KHEAVY > 0
+      ! Now what is normally the negative particle codes 
+      ! JTRACK < 0 = KHEAVY > 0
       DO 2002 I = 1, NPHEAV
-      WRITE (31,*) EVENTNUM, ICODE, KHEAVY(I), JTRACK, 
-     &            XTRACK(0), YTRACK(0), ZTRACK(0),
-     &            IBHEAV(KHEAVY(I)), ICHEAV(KHEAVY(I)),
-* isomeric state of the kp-type heavy particle
-     &            IMHEAV(KHEAVY(I)), ATRACK
-*     &            NP, (KPART(J), J = 1, NP), 
-*     &            NPHEAV, (IBHEAV(KHEAVY(L)),  
-*     &                     ICHEAV(KHEAVY(L)), L = 1, NPHEAV)
+        WRITE (31,*) EVENTNUM, ICODE, KHEAVY(I), JTRACK, 
+     &               XSCO, YSCO, ZSCO,
+     &               IBHEAV(KHEAVY(I)), ICHEAV(KHEAVY(I)),
+                     ! isomeric state of the kp-type heavy particle
+     &               IMHEAV(KHEAVY(I)), ATRACK
  2002 CONTINUE
 * ----
-* the residual nuclei are scored here
-* IBRES = A and ICRES = Z
+      ! The residual nuclei are scored here
+      ! IBRES = A and ICRES = Z
       IF (ICODE .EQ. 101 .OR. ICODE .EQ. 300) THEN
          IF (IBRES .NE. 0 .AND. ICRES .GE. 2) THEN
             WRITE (31,*) EVENTNUM, ICODE, 0, JTRACK,
-     &            XTRACK(0), YTRACK(0), ZTRACK(0),
-     &            IBRES, ICRES,
-* residual nucleus isomeric state index
-     &            ISMRES, ATRACK
-*     &            NP, (KPART(J), J = 1, NP), 
-*     &            NPHEAV, (IBHEAV(KHEAVY(L)),  
-*     &                     ICHEAV(KHEAVY(L)), L = 1, NPHEAV)
+     &                   XSCO, YSCO, ZSCO,
+     &                   IBRES, ICRES,
+                         ! residual nucleus isomeric state index
+     &                   ISMRES, ATRACK
          END IF
       END IF
 * ----
-* Lastly we keep track of neutron, carbon, xenon, hydrogen capture
-* --> we now do this with mdstck
-*      DO 2003 I = 1, NP
-*      IF (JTRACK .EQ. 8 .AND. KPART(I) .EQ. 7) THEN
-*         IF (TKI(I) .GE. 2.2230E-003 .AND. TKI(I) 
-*     &         .LE. 2.2239E-003) THEN
-*               NEUTRON_COUNT = NEUTRON_COUNT + 1
-*               WRITE (31,*) EVENTNUM, 1, 1, NEUTRON_COUNT, 
-*     &            XTRACK(0), YTRACK(0), ZTRACK(0), 
-*     &                      TKI(I), ATRACK
-*         END IF
-*      END IF
-* 2003 CONTINUE
       RETURN
 *=== End of subrutine Mgdraw ==========================================*
       END

@@ -256,6 +256,7 @@
 *  Particle momentum calculated from the input kinetic energy in GeV/c
       PMOFLK (NPFLKA) = SQRT ( TKEFLK (NPFLKA) * ( TKEFLK (NPFLKA)
      &                       + TWOTWO * AM (IONID) ) )
+*      WRITE (LUNERR,*) 'KinE', TKEFLK (NPFLKA), 'PartP', PMOFLK (NPFLKA)
 * ---    
 * Directional Cosines (tx,ty,tz)
 * This is what is defined in BEAMPOS, if not given: UBEAM = VBEAM = 0.0, WBEAM = 1.0
@@ -290,8 +291,8 @@
 * The temperoray disk center is also at (0,0,0)
 * Note that DISKR = 192. if we only want muons through XeLS and 650. for muons also through LS
 *      DISKR = 192.0 
-*      DISKR = 250.0
-      DISKR = 650.0
+      DISKR = 250.0
+*      DISKR = 650.0
 *      DISKR = 500.0
 * Generate random points in a cube from -DISKR to DISKR 
 * Only if the random point is inside the XeLS sphere (so the muon travels through the correct region)
@@ -329,7 +330,6 @@
 *      TYFLK(NPFLKA) =  0.0
 *      TZFLK(NPFLKA) = 1.0
 *
-* in the output file we see that we have the beam along the z-axis
 * everytime with a random new energy
 * N, E, pE, x, y, z, cosx, cosy, cosz, cos(theta), phi, E
 *     write(LUNERR,*) N,',',TKEFLK(NPFLKA),',',PMOFLK(NPFLKA),' ',
