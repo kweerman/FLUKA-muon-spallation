@@ -12,3 +12,9 @@ include/
 short-batch/
 user-routines/geometry/mgdraw_backup.f
 user-routines/geometry/XeLSgeometry*
+user-routines/geometry/mgdraw_geometry_v*
+user-routines/cylinder/XeLS*
+user-routines/cylinder/mgdraw_usdraw_v*
+python-scripts/logbook.md
+python-scripts/geometry/qsub_fluka_usdraw_*
+input-files/muons_KamLAND_*

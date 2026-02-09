@@ -1,4 +1,4 @@
-# version 6 2023 Kelly Weerman
+# version 10 2026 Kelly Weerman
 # submit fluka input file to stoomboot for a certain amount of jobs and returns unformatted files
 # SRCEFILE (isotope production and daughter information from usdraw), 
 # NEUTRO (neutron capture count from mdstck.f),
@@ -9,6 +9,7 @@
 from subprocess import call 
 import os
 import math
+from datetime import datetime
 
 # NOTE YOU SHOULD ALWAYS ACTIVTE GPU_VENV FIRST
 script_template = """#!/bin/bash
@@ -77,6 +78,12 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
                      python_filepath, routine_path, que='express', fort_name='SRCEFILE', \
                      cycle_start=1, cycle_end=1, no_muons=10**5, version='fluka2025.1.1'):
 
+    now = datetime.now()
+
+    fluka_yr = version[7:9]
+    if fluka_yr not in {"21", "23", "24", "25"}:
+        raise ValueError(f"Unexpected FLUKA year: {fluka_yr}")
+    
     # open the file where the random seed has to be changed 
     with open(path + inp_file, 'r') as fin:
         filedate_in = fin.read()
@@ -87,7 +94,8 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
     print(f"We swap to muon+ at cycle {swapping_place}")
 
     # if the folder does not exist, we create one at the given path
-    running_folder = "/data/xenon/kweerman/running_fluka/"
+    timestamp = now.strftime("%Y%m%d-%H:%M:%S")
+    running_folder = f"/data/xenon/kweerman/running_fluka/{timestamp}/"
     for folder in (job_folder, log_folder, out_folder, files_folder, running_folder):
         if not os.path.exists(folder):
             os.makedirs(folder)
@@ -117,7 +125,7 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
         fscript = open(inp_script, 'w')
 
         # note this should correspond to the mgdraw fluka name choosen!
-        script1 = f"$FLUPRO/flutil/rfluka -e {routine_path}XeLS -N0 -M1 {new_inp}"
+        script1 = f"$FLUPRO/flutil/rfluka -e {routine_path}XeLScylinderv{fluka_yr} -N0 -M1 {new_inp}"
 
         # from this line the no neutrons and elemnts created will be printed in the log file
         #script2 = 'python {0}eventscreator_usdraw.py {1} {2}'.format(python_filepath, userdump_file, AZ_file)
@@ -125,7 +133,7 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
 
         # in this case AZ_file contains the [AZ, particles, particle_count]
         # we move all necesarry output to the dcache folder
-        script3 = f"mv {userdump_file} {neutron_file} {AZ_file} {resid_file} {out_folder}"
+        script3 = f"mv {userdump_file} {neutron_file} {AZ_file}.pkl {resid_file} {out_folder}"
         script4 = f"mv {copy_file}{cycle}001.err {copy_file}{cycle}001.log {copy_file}{cycle}001.out \
                         {copy_file}{cycle}001_fort.19 ran{copy_file}{cycle}001 ran{copy_file}{cycle}002 {files_folder}"
         script5 = f"mv {new_inp} {job_folder}"
@@ -163,8 +171,9 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
 path0 = '/project/xenon/kweerman/FLUKA-muon-spallation/'
 #out_folder = '/dcache/xenon/kweerman/test2025/'
 #que = 'express'
-#que = 'medium'
-que = 'long'
+que = 'medium'
+#que = 'long'
+#que = 'express'
 cycle_start = 1
 cycle_end = 200
 #no_muons = 10**5
@@ -172,12 +181,13 @@ no_muons = 1*10**5
 #no_muons = 50
 
 version = 'fluka2025.1.1'
-out_folder = f'/dcache/xenon/kweerman/24Sep2025Fluka2025_cylinder_200Mu+Mu-/'
+#version = 'fluka2024.1.3'
+out_folder = f'/dcache/xenon/kweerman/0Year2026/cylinder/6Feb26Fluka25_cylinder_200*10^5/'
 
 routine_path = path0 + 'user-routines/cylinder/'
-path, python_filepath = path0 + 'input_files/', path0 + 'python-scripts/cylinder/'
-job_folder, log_folder = out_folder + 'input_files/', out_folder + 'log_files_fluka/'
-files_folder = out_folder + 'extra_files_fluka'
-submit_flukaruns(path, 'muons_XeLS.inp', 'out_muonsKamLAND', job_folder, 
+path, python_filepath = path0 + 'input-files/', path0 + 'python-scripts/cylinder/'
+job_folder, log_folder = out_folder + 'input-files/', out_folder + 'log-files-fluka/'
+files_folder = out_folder + 'extra-files-fluka'
+submit_flukaruns(path, 'muons_XeLS.inp', 'out_muonsXeLS', job_folder, 
                  out_folder, log_folder, files_folder, python_filepath, routine_path, que, 'SRCEFILE', 
                  cycle_start, cycle_end, no_muons, version)

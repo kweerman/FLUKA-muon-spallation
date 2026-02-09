@@ -37,9 +37,9 @@
 * extra
       INCLUDE '(FLKSTK)'
       INCLUDE 'eventcommon.inc'
+      INTEGER, PARAMETER :: REC_NCAPTURE     = 30
 *
 *     |   First particle run is indicated by this
-      CHARACTER*20 FILNAM
       LOGICAL LFCOPE
       SAVE LFCOPE
       DATA LFCOPE / .FALSE. /
@@ -70,7 +70,7 @@
 * note TKI(I) is the energy of the gamma and ETRACK of the particle followed: 
 * in this case that would be the neutron
          NEUTRON_COUNT = NEUTRON_COUNT + 1
-         WRITE (31,*) EVENTNUM, 1, 1, NEUTRON_COUNT, 
+         WRITE (31,*) REC_NCAPTURE, EVENTNUM, 1, 1, NEUTRON_COUNT, 
      &               XTRACK(0), YTRACK(0), ZTRACK(0), 
      &                      TKI(I), ATRACK
          WRITE(22,*) EVENTNUM, TKI(I), ATRACK,

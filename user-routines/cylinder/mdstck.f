@@ -1,7 +1,8 @@
 *$ CREATE MDSTCK.FOR
-* Version 1 Kelly Weerman
+* Version 10 Kelly Weerman 2026
 * score the neutron capture count by looking at interactions where a gamma
 * is send out after a low-energy neutron interaction
+* added recoding parameters to recognize the type
 *
 *=== Mdstck ===========================================================*
 *
@@ -37,10 +38,10 @@
 * extra
       INCLUDE '(FLKSTK)'
       INCLUDE 'eventcommon.inc'
+      INTEGER, PARAMETER :: REC_NCAPTURE     = 30
+      CHARACTER*28 HEADER
 *
 *     |   First particle run is indicated by this
-      CHARACTER*20 FILNAM
-      CHARACTER*28 HEADER
       LOGICAL LFCOPE
       SAVE LFCOPE
       DATA LFCOPE / .FALSE. /
@@ -62,7 +63,7 @@
          OPEN ( UNIT = 22, FILE = 'NEUTRO', STATUS = 'NEW', FORM =
      &          'UNFORMATTED' )
 * the header of the file is written only the first time
-         HEADER = 'Version 2 2025 Kelly Weerman'
+         HEADER = 'Vers 10 2026 Kelly Weerman'
          WRITE (22) HEADER
       END IF
 *
@@ -72,8 +73,10 @@
 * note TKI(I) is the energy of the gamma and ETRACK of the particle followed: 
 * in this case that would be the neutron
          NEUTRON_COUNT = NEUTRON_COUNT + 1
-         WRITE (31) EVENTNUM, 1, 1, NEUTRON_COUNT, 
+         WRITE (31) REC_NCAPTURE, EVENTNUM, 1, 1, NEUTRON_COUNT, 
      &               XTRACK(0), YTRACK(0), ZTRACK(0), 
+* Note: ATRACK is about the JTRACK particle (the neutron)
+* so it measures the livetime of the neutron
      &                      TKI(I), ATRACK
          WRITE(22) EVENTNUM, TKI(I), ATRACK,
      &               XTRACK(0), YTRACK(0), ZTRACK(0),
