@@ -175,15 +175,17 @@ que = 'medium'
 #que = 'long'
 #que = 'express'
 cycle_start = 1
-cycle_end = 200
+cycle_end = 25
 #no_muons = 10**5
-no_muons = 1*10**5
+no_muons = 2*10**5
 #no_muons = 50
 
 version = 'fluka2025.1.1'
 #version = 'fluka2024.1.3'
-out_folder = f'/dcache/xenon/kweerman/0Year2026/cylinder/6Feb26Fluka25_cylinder_200*10^5/'
-
+#version = 'fluka2023.3.3'
+#version = 'fluka2021.2.3'
+out_folder = '/dcache/xenon/kweerman/0Year2026/cylinder/lessmodels/31Mar26Fluka25_cylinder_25*2*10^5_nopeath/'
+#out_folder = '/dcache/xenon/kweerman/0Year2026/test/'
 routine_path = path0 + 'user-routines/cylinder/'
 path, python_filepath = path0 + 'input-files/', path0 + 'python-scripts/cylinder/'
 job_folder, log_folder = out_folder + 'input-files/', out_folder + 'log-files-fluka/'

@@ -1,0 +1,71 @@
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+TITLE
+Creation of isotopes from 268 GeV muons traversing through XE-LS
+* 
+* Prescision simulation choosen
+DEFAULTS                                                              PRECISIO
+*
+* Beam definition: 271 GeV muons -> but using kamland Espectrum
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+BEAM         -1.0e+5                                                  MUON+
+BEAMPOS          0.0       0.0      -50.       0.0       0.0
+*
+* source used of source_muons to create distribution of muons at KamLAND
+OPEN            99.                                                   OLD
+/project/xenon/kweerman/include/MuonFlux-KamLAND-Generate.dat
+SOURCE          99.
+* Geometry in free format used: parallelepiped filled with iron (Fe)
+*
+GEOBEGIN                  0.01                                        COMBNAME
+    0    0             Right Circular Cylinder target
+* 
+* First we define the bodies in the geometry: blackbody and void sphere
+RPP BLK      -50000.0 50000.0 -50000.0 50000.0 -80000.0 80000.0
+RPP VOID     -10000.0 10000.0 -10000.0 10000.0 -20000.0 20000.0
+* The Xe-LS filled cylinder of 19.65m radius and 41.40m in the beam direction (z)
+RCC TARG     0.0 0.0 0.0 0.0 0.0 4140.0 1725.0
+*
+END
+* -----
+* Definition of the regions we need
+* 
+BLKBODY      5 +BLK -VOID
+VOID         5 +VOID -TARG
+TARGET       5 +TARG 
+*
+END
+GEOEND
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Material and compound definitions of Xe doped Liquid Scintillator
+* ----------------
+* ----------------
+*
+* Assign materials: XE-LS for target, blackhole and vacuum
+*
+ASSIGNMA    BLCKHOLE   BLKBODY
+ASSIGNMA      VACUUM      VOID
+ASSIGNMA       WATER    TARGET
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Extra physics models that have to be turned on
+PHOTONUC         1.0                         WATER     WATER      
+PHYSICS          1.0                                                  COALESCE
+PHYSICS          2.0                                                  EM-DISSO
+PHYSICS          3.0                                                  EVAPORAT
+IONTRANS        -2.0
+PHYSICS      20000.0        5.   0.125         2.0   10000.0     -1.0 DPMTHRES
+PHYSICS          1.0                                                  ISOMERS
+PHYSICS       1000.0    1000.0    1000.0    1000.0    1000.0    1000.0PEATHRESH
+LOW-PWXS         1.0                         WATER     WATER
+*
+* MGDRAW, EEDRAW and BXDRAW of mgdraw.f are called, output dumped in SRCEFILE
+RESNUCLEI         3.        0.       60.       28.       -1.        0.XELSDET
+USERWEIG          0.        0.        1.        0.        1.        0.   
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+USERDUMP       200.0                 2.0     100.0                    SRCEFILE
+*
+RANDOMIZ         1.0    100.00
+START       100000.0        
+*START           50.0                              
+STOP
+

@@ -93,5 +93,6 @@ USERDUMP       200.0                 4.0     100.0                    SRCEFILE
 *
 RANDOMIZ         1.0    100.00
 *START       100000.0       
-START       100000.0                                
+START       200000.0     
+*START       50.                            
 STOP

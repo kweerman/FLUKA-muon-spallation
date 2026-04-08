@@ -173,21 +173,22 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
 path0 = '/project/xenon/kweerman/FLUKA-muon-spallation/'
 #out_folder = '/dcache/xenon/kweerman/test2025/'
 #que = 'express'
-#que = 'medium'
-que = 'long'
+que = 'medium'
+#que = 'long'
 cycle_start = 1
-cycle_end = 200
+cycle_end = 446
 #no_muons = 10**5
 #no_muons = 1*10**5
-no_muons = 1000000
+#no_muons = 1000000
+no_muons = 900000
 #max_radius = 192.0
 #max_radius = 901.0
 max_radius = 650.0
-mu_disk, max_radi_int  = 250, int(max_radius)
+mu_disk, max_radi_int  = 650, int(max_radius)
 
 #version = 'fluka2024.1.3'
 version = 'fluka2025.1.1'
-out_folder = f'/dcache/xenon/kweerman/0Year2026/6Feb26Fluka25_MuonDisk{mu_disk}R{max_radi_int}_200*10^6/'
+out_folder = f'/dcache/xenon/kweerman/0Year2026/3Apr26Fluka25_MuonDisk{mu_disk}R{max_radi_int}_446*9*10^5/'
 
 routine_path = path0 + 'user-routines/geometry/'
 path, python_filepath = path0 + 'input-files/', path0 + 'python-scripts/geometry/'

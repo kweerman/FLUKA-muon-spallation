@@ -16,5 +16,7 @@ user-routines/geometry/mgdraw_geometry_v*
 user-routines/cylinder/XeLS*
 user-routines/cylinder/mgdraw_usdraw_v*
 python-scripts/logbook.md
-python-scripts/geometry/qsub_fluka_usdraw_*
 input-files/muons_KamLAND_*
+*pandas_SRCEFILE_*
+!/python-scripts/geometry/pandas_SRCEFILE_showers.py
+*qsub_fluka_usdraw_*

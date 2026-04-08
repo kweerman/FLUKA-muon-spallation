@@ -291,8 +291,9 @@
 * The temperoray disk center is also at (0,0,0)
 * Note that DISKR = 192. if we only want muons through XeLS and 650. for muons also through LS
 *      DISKR = 192.0 
-      DISKR = 250.0
-*      DISKR = 650.0
+*      DISKR = 450.0
+*     DISKR = 250.0
+      DISKR = 650.0
 *      DISKR = 500.0
 * Generate random points in a cube from -DISKR to DISKR 
 * Only if the random point is inside the XeLS sphere (so the muon travels through the correct region)

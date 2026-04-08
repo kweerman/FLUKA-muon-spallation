@@ -2,7 +2,7 @@
 *COPY SOURCE
 * source file for muons in XeLS: beam of muons through middle of detector
 * with energies read from the file choosen in the input file
-* In the file there are 10^5 muon energies that are distributed according 
+* In the file there are 10^6 muon energies that are distributed according 
 * to the muon distribution at KamLAND
 *
 *=== source ===========================================================*
