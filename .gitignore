@@ -11,6 +11,7 @@ input-files/test*
 include/
 short-batch/
 user-routines/geometry/mgdraw_backup.f
+user-routines/geometry/mgdraw_geometry_showers_xyz.f
 user-routines/geometry/XeLSgeometry*
 user-routines/geometry/mgdraw_geometry_v*
 user-routines/cylinder/XeLS*

@@ -24,19 +24,44 @@ def fill_file(df_frame, new_filename):
     with open(new_filename, "wb") as new_file:
         pickle.dump(df_frame, new_file)
 
+def collapse_capture_gammas(df):
+    is30 = df["type"].eq(30)
+    df30 = df.loc[is30].copy()
+
+    if df30.empty:
+        return df
+
+    same_as_prev = (df30["Eventnumber"].eq(df30["Eventnumber"].shift()) &
+                    df30["Xcoord"].eq(df30["Xcoord"].shift()) &
+                    df30["Ycoord"].eq(df30["Ycoord"].shift()) &
+                    df30["Zcoord"].eq(df30["Zcoord"].shift()))
+
+    gid = (~same_as_prev).cumsum()
+    g = df30.groupby(gid, sort=False)
+
+    df30_cap = g.first().copy()
+    df30_cap["E"] = g["E"].sum().to_numpy()
+
+    df_out = pd.concat([df.loc[~is30], df30_cap], ignore_index=True)
+    df_out = df_out.sort_values(["Eventnumber"], kind="stable").reset_index(drop=True)
+
+    return df_out
+
 
 def events_creator(file_name, file_number, new_filename, no_muons):
     # reads binary SCREFILE created with FLUKA and returns a pandas dataframe
     # stored in an unformatted file
     
     column_names = ['type', 'A', 'Z', 'm', 'Xcoord', 'Ycoord', 'Zcoord', 'r', \
-                     'Count', 'Eventnumber', 'time', 'Parent', 'E', 'Ediff', 'isotope']
+                     'Count', 'Eventnumber', 'time', 'Parent', 'E', 'Ediff']
+
     dum_t, dum_par = 0., 0
     all_data, events_Ediffs = [], {}
-    boundary_data, muon_all_data = [], []
+    boundary_data = []
+    #muon_all_data = []
     
     # first number on the line indicates the event type
-    rec_start, rec_end, rec_isotope, rec_ncapture = 10, 11, 20, 30
+    rec_start, rec_end, rec_isotope, rec_ncapture, rec_muoncross = 10, 11, 20, 30, 40
     
     dataTypeEvent = np.dtype([
         ('rec_type', np.int32),
@@ -93,7 +118,8 @@ def events_creator(file_name, file_number, new_filename, no_muons):
     file_identifier = file_number * no_muons
     important_event, Ediff_tmp = False, 1.0
     hydrogen_capture = 0
-    
+    material_isotopes = {(136, 54), (134, 54), (132, 54),(1, 1), (12, 6), (14, 7), (16, 8)}
+
     while lines:
         lines = file.read(8)
         rec_type = np.fromfile(file, dtype=np.int32, count=1)
@@ -107,14 +133,14 @@ def events_creator(file_name, file_number, new_filename, no_muons):
         if rec_type == rec_start:
             xmu, ymu, zmu, muon_Etrack, muon_Ediff, txmu, tymu, tzmu = np.fromfile(file,dtype=dataTypeEmuon,count=1)[0]
             r = np.sqrt(xmu**2 + ymu**2 + zmu**2)
-            row_data_entrance = (rec_type, -1, -1, -1, xmu, ymu, zmu, r, count, event_num, dum_t, dum_par, muon_Etrack, Ediff_tmp, (-1,-1))
+            row_data_entrance = (rec_type, -1, -1, -1, xmu, ymu, zmu, r, count, event_num, dum_t, dum_par, muon_Etrack, Ediff_tmp)
             # the next line is read
             continue
 
         elif rec_type == rec_end:
             xmu, ymu, zmu, muon_Etrack, muon_Ediff, txmu, tymu, tzmu = np.fromfile(file,dtype=dataTypeEmuon,count=1)[0]
             r = np.sqrt(xmu**2 + ymu**2 + zmu**2)
-            row_data_exit = (rec_type, -2, -2, -2, xmu, ymu, zmu, r, count, event_num, dum_t, dum_par, muon_Etrack, Ediff_tmp, (-2,-2))
+            row_data_exit = (rec_type, -2, -2, -2, xmu, ymu, zmu, r, count, event_num, dum_t, dum_par, muon_Etrack, Ediff_tmp)
             events_Ediffs[event_num] = round(muon_Ediff,2)
             
             # we add the initial and final muon coordinates only if there is an isotope or neutron capture
@@ -124,12 +150,22 @@ def events_creator(file_name, file_number, new_filename, no_muons):
                 all_data.extend(boundary_data)
             
             # we add all muon data to a seperate frame for events with no captures/isotopes
-            muon_all_data.append(row_data_entrance)
-            muon_all_data.append(row_data_exit)
-            muon_all_data.extend(boundary_data)
+            #muon_all_data.append(row_data_entrance)
+            #muon_all_data.append(row_data_exit)
+            #muon_all_data.extend(boundary_data)
             
             boundary_data = []
             important_event = False
+            continue
+
+        # it should never enter this statement since it is the cylinder
+        elif rec_type == rec_muoncross:
+            xmu, ymu, zmu, muon_Etrack, muon_Ediff, txmu, tymu, tzmu = np.fromfile(file,dtype=dataTypeEmuon,count=1)[0]
+            reg_start, reg_end = np.fromfile(file, dtype=np.int32,count=2)
+            r = np.sqrt(xmu**2 + ymu**2 + zmu**2)
+            # we add region start and end as the A,Z values
+            row_data_cross = (rec_type, reg_start, reg_end, 0, xmu, ymu, zmu, r, count, event_num, dum_t, dum_par, muon_Etrack, Ediff_tmp)
+            boundary_data.append(row_data_cross)
             continue
         
         icode, partcode, jtrack = np.fromfile(file,dtype=dataTypeIsotope,count=1)[0]
@@ -147,12 +183,16 @@ def events_creator(file_name, file_number, new_filename, no_muons):
                     hydrogen_capture += 1
                 
                 important_event = True
-                row_data_capture = (rec_type, 0, 0, 0, x0, y0, z0, r, count, event_num, capture_time, dum_par, capture_energy, Ediff_tmp, (0,0))
+                row_data_capture = (rec_type, 0, 0, 0, x0, y0, z0, r, count, event_num, capture_time, dum_par, capture_energy, Ediff_tmp)
                 all_data.append(row_data_capture)
             continue
 
         elif rec_type == rec_isotope:
             parentE, A, Z, m, age = np.fromfile(file,dtype=dataTypeAZ,count=1)[0]
+
+            # skip the material isotopes
+            if (A,Z) in material_isotopes:
+                continue
   
             # now that we have read the complete line, we can add the isotope to the list if
             # it is not a de-excitation (don't count as a new isotope) and its inside our area
@@ -164,19 +204,28 @@ def events_creator(file_name, file_number, new_filename, no_muons):
                     
                 # ----------
                 #rowdata = 'type', 'A', 'Z', 'Xcoord', 'Ycoord', 'Zcoord', 'r', 'Count', 'Eventnumber', 'time', 'Parent', 'E', 'Ediff', 'AZ'
-                row_data = (rec_type, A, Z, m, x0, y0, z0, r, count, event_num, age, jtrack, parentE, Ediff_tmp, (A,Z))
+                row_data = (rec_type, A, Z, m, x0, y0, z0, r, count, event_num, age, jtrack, parentE, Ediff_tmp)
                 all_data.append(row_data)
                 # ----------
-
-
+    
     # fill a pandas dataframe and set the muon energy difference per event
     df = pd.DataFrame(all_data, columns=column_names) 
+    #df_muons = pd.DataFrame(muon_all_data, columns=column_names) 
     for event, Ediff in events_Ediffs.items():
         df.loc[df["Eventnumber"] == event, "Ediff"] = Ediff
+        #df_muons.loc[df_muons["Eventnumber"] == event, "Ediff"] = Ediff
 
+    # add together the gammas of the neutron capture events
+    df = collapse_capture_gammas(df)
+
+    # reduce the amount of float64 to float32 to save memory
+    float_cols = ["Xcoord", "Ycoord", "Zcoord", "r", "time", "E", "Ediff"]
+    df[float_cols] = df[float_cols].astype(np.float32)
+    
     print(f"Hydrogen capture count is {hydrogen_capture}")
     file.close()
-    df.to_pickle(new_filename+".pkl")
+    df.to_pickle(new_filename+".pkl", compression="gzip")
+    #df_muons.to_pickle(new_filename+"_muons.pkl")
     return df
 
 start_time = time.time()  
@@ -193,5 +242,3 @@ print(df)
 
 end_time = time.time()  # record end time
 print(f"Execution time: {end_time - start_time} seconds")
-
-#0.05sec
