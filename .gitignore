@@ -21,3 +21,6 @@ input-files/muons_KamLAND_*
 *pandas_SRCEFILE_*
 !/python-scripts/geometry/pandas_SRCEFILE_showers.py
 *qsub_fluka_usdraw_*
+user-routines/xebeam/
+python-scripts/xebeam/
+input-files/XeBeamToProton.inp

@@ -59,7 +59,7 @@ output                  = {log_folder}{copy_file}-$(cycle).out.log
 error                   = {log_folder}{copy_file}-$(cycle).error.log
 +UseOS                  = "el9"
 +JobCategory            = "{que}"
-request_memory          = 5G
+request_memory          = 4G
 queue cycle from seq {cycle_start} {cycle_end} |
 """
 

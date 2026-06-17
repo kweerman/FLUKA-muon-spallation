@@ -118,8 +118,8 @@ def events_creator(file_name, file_number, new_filename, no_muons):
     file_identifier = file_number * no_muons
     important_event, Ediff_tmp = False, 1.0
     hydrogen_capture = 0
-    material_isotopes = {(136, 54), (134, 54), (132, 54),(1, 1), (12, 6), (14, 7), (16, 8)}
-
+    #material_isotopes = {(136, 54), (134, 54), (132, 54), (1, 1), (12, 6), (14, 7), (16, 8)}
+    material_isotopes = {(1, 1), (12, 6), (14, 7), (16, 8)}
     while lines:
         lines = file.read(8)
         rec_type = np.fromfile(file, dtype=np.int32, count=1)

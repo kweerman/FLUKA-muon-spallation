@@ -39,9 +39,9 @@ GEOEND
 * ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
 * Material and compound definitions of Xe doped Liquid Scintillator
 * ----------------
-MATERIAL        54.0       136   0.02221                              136-XE
-MATERIAL        54.0       134   0.00213                              134-XE
-MATERIAL        54.0       132   0.00004                              132-XE
+MATERIAL        54.0             0.02221                           136136-XE
+MATERIAL        54.0             0.00213                           134134-XE
+MATERIAL        54.0             0.00004                           132132-XE
 MATERIAL                         0.02437                              ENRXE
 COMPOUND     -0.9111    136-XE   -0.0872    134-XE  -0.0017   132-XE  ENRXE
 *

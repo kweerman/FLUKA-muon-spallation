@@ -1,0 +1,76 @@
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+TITLE
+Creation of isotopes from 1 GeV and 500 MeV XeBeam traversing through liquid 1H
+* 
+* Prescision simulation choosen
+DEFAULTS                                                              PRECISIO
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* kin energy expressed per nuclear mass unit by heavyion which is Xe-136
+*BEAM            -0.5       0.0       0.0       0.0       0.0      0.0 HEAVYION
+BEAM            -1.0       0.0       0.0       0.0       0.0      0.0 HEAVYION
+HI-PROPE        54.0     136.0       0.0       0.0       0.0      0.0
+BEAMPOS          0.0       0.0   -2.0e+3       0.0       0.0
+*
+GEOBEGIN                  0.01                                        COMBNAME
+    0    0             Simple box target
+* 
+* First we define the bodies in the geometry: blackbody and void sphere
+RPP BLK  -500000.0 +500000.0 -500000.0 +500000.0 -500000.0 500000.0
+RPP VOID -100000.0 +100000.0 -100000.0 +100000.0 -100000.0 100000.0
+* The block of 1x1x1cm filled with 1H
+RPP TARG      -0.5      +0.5      -0.5      +0.5      -0.5      0.5
+*
+*
+END
+* -----
+* Definition of the regions we need
+* 
+BLKBODY      5 +BLK -VOID
+VOID         5 +VOID -TARG
+TARGET       5 +TARG 
+*
+END
+GEOEND
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Material and compound definitions of Xe doped Liquid Scintillator
+* ----------------
+MATERIAL         1.0  1.007947    0.0873                              HYDROGEN
+*
+* Assign materials
+*
+ASSIGNMA    BLCKHOLE   BLKBODY
+ASSIGNMA      VACUUM      VOID
+ASSIGNMA    HYDROGEN    TARGET
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* Extra physics models that have to be turned on
+PHOTONUC         1.0                      HYDROGEN  HYDROGEN     
+MUPHOTON         1.0         0         0  HYDROGEN  HYDROGEN 
+PHYSICS          1.0                                                  COALESCE
+PHYSICS          2.0                                                  EM-DISSO
+PHYSICS          3.0                                                  EVAPORAT
+IONTRANS        -2.0
+RADDECAY         0.0       0.0  
+PHYSICS      20000.0        5.   0.125         2.0   10000.0     -1.0 DPMTHRES
+PHYSICS          1.0                                                  ISOMERS
+PHYSICS          1.0    0.005      0.15        2.0       2.0      2.0 IONSPLIT
+PHYSICS         -1.0       0.0    -1.0         0.0      -1.0      0.0 INFLDCAY
+PHYSICS       1000.0    1000.0    1000.0    1000.0    1000.0    1000.0PEATHRESH
+LOW-PWXS         1.0                      HYDROGEN  HYDROGEN
+*
+* to activate residual nuclei scoring the following two lines are necessary
+USERWEIG          0.        0.        0.        0.        1.        0.   
+RESNUCLEI         3.        0.       60.       28.       -1.        0.XERES3
+*
+*
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+* MGDRAW, EEDRAW and BXDRAW of mgdraw.f are called, output dumped in SRCEFILE
+* Also called to SODRAW for initial muon energy
+USERDUMP       200.0                 4.0     100.0                    SRCEFILE
+*
+RANDOMIZ         1.0    100.00
+* ..+....1....+....2....+....3....+....4....+....5....+....6....+....7...
+START        100000.     
+*START           500.                                         
+STOP
