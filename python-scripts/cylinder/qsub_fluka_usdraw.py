@@ -181,8 +181,8 @@ path0 = "/project/xenon/kweerman/FLUKA-muon-spallation/"
 #que = 'express'
 #que = 'medium'
 que = 'medium'
-cycle_start = 1
-cycle_end = 200
+cycle_start = 401
+cycle_end = 800
 #no_muons = 10**5
 #no_muons = 1*10**5
 no_muons = 10**5
@@ -192,7 +192,8 @@ no_muons = 10**5
 #version = 'fluka2024.1.3'
 version = "fluka2025.1.1"
 
-out_folder = f"/dcache/xenon/kweerman/0Year2026/cylinder/4May26Fluka25_cylinder_XeLS_200*10^5/"
+#out_folder = f"/dcache/xenon/kweerman/0Year2026/cylinder/17Jun26Fluka25_cylinder_XeLSnewMat_400*10^5/"
+out_folder = f"/dcache/xenon/kweerman/0Year2026/cylinder/12Aug26Fluka25_cylinder_XeLSnewMat_400*10^5/"
 
 #out_folder = f'/dcache/xenon/kweerman/0Year2026/testnew/'
 routine_path = path0 + "user-routines/cylinder/"

@@ -168,6 +168,7 @@ def submit_flukaruns(path, inp_file, copy_file, job_folder, out_folder, log_fold
     print(f"Submitted one Condor cluster with cycles {cycle_start} to {cycle_end}")
     print(f"Submit file: {sub_filename}")
     print(f"Script file: {inp_script}")
+    print(f"Submitted to queue: {que}")
 
 
 # ----------------------------------------------------------------------
@@ -181,9 +182,10 @@ path0 = "/project/xenon/kweerman/FLUKA-muon-spallation/"
 #out_folder = '/dcache/xenon/kweerman/test2025/'
 #que = 'express'
 #que = 'medium'
-que = 'medium'
+#que = 'medium'
+que = 'long'
 cycle_start = 401
-cycle_end = 600
+cycle_end = 800
 #no_muons = 10**5
 #no_muons = 1*10**5
 no_muons = 10**6
@@ -197,7 +199,7 @@ mu_disk = 250
 #version = 'fluka2024.1.3'
 version = "fluka2025.1.1"
 
-out_folder = f"/dcache/xenon/kweerman/0Year2026/4May26Fluka25_MuonDisk{mu_disk}R{max_radi_int}_200*10^6/"
+out_folder = f"/dcache/xenon/kweerman/0Year2026/geometry/13Aug26Fluka25_MuonDisk{mu_disk}R{max_radi_int}_400*10^6/"
 
 #out_folder = f'/dcache/xenon/kweerman/0Year2026/testnew/'
 routine_path = path0 + "user-routines/geometry/"
